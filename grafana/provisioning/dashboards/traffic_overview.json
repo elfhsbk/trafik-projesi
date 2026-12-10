@@ -1,0 +1,104 @@
+{
+  "uid": "trafik-adaptif-main",
+  "title": "Adaptif Trafik Sinyal Kontrol Sistemi (Gercek Zamanli)",
+  "tags": ["trafik", "sumo", "kafka", "spark", "clickhouse"],
+  "timezone": "utc",
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "1. Kavsaklarin Anlik Durumu ve Secili Sinyal Plani (En Az 3 Kavsak)",
+      "gridPos": { "h": 7, "w": 14, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic-uid" },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT m.junction_id AS Kavsak, round(argMax(m.avg_queue_length, m.window_end), 2) AS Kuyruk_Uzunlugu, round(argMax(m.avg_waiting_time, m.window_end), 2) AS Ort_Bekleme_sn, round(argMax(m.avg_speed, m.window_end), 2) AS Ort_Hiz_ms, round(argMax(m.avg_occupancy, m.window_end), 3) AS Doluluk, coalesce(c.son_seviye, 'NORMAL') AS Yogunluk_Durumu, coalesce(c.son_plan, 'P0_FIXED_DEFAULT') AS Secili_Sinyal_Plani FROM traffic_db.traffic_metrics m LEFT JOIN (SELECT junction_id, argMax(congestion_level, command_ts) AS son_seviye, argMax(selected_plan, command_ts) AS son_plan FROM traffic_db.signal_commands GROUP BY junction_id) c ON m.junction_id = c.junction_id GROUP BY m.junction_id, c.son_seviye, c.son_plan ORDER BY m.junction_id"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "2. Ortalama Uctan Uca Gecikme (E2E Latency - ms)",
+      "gridPos": { "h": 7, "w": 10, "x": 14, "y": 0 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic-uid" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT avg(e2e_latency_ms) AS avg_e2e_ms FROM traffic_db.signal_commands WHERE command_ts >= now() - INTERVAL 15 MINUTE"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "3. Kavsak Bazli Kuyruk Uzunlugu (Arac)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic-uid" },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT window_end AS time, junction_id, avg_queue_length FROM traffic_db.traffic_metrics WHERE $__timeFilter(window_end) ORDER BY time"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "4. Kavsak Bazli Ortalama Bekleme Suresi (sn)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic-uid" },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT window_end AS time, junction_id, avg_waiting_time FROM traffic_db.traffic_metrics WHERE $__timeFilter(window_end) ORDER BY time"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "5. Uctan Uca Karar ve Uygulama Gecikmesi Zaman Serisi (ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic-uid" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT command_ts AS time, junction_id, e2e_latency_ms FROM traffic_db.signal_commands WHERE $__timeFilter(command_ts) ORDER BY time"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "6. Kontrol Degisikliklerinin Zaman Cizelgesi (Sinyal Plani Gecisleri)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic-uid" },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT formatDateTime(command_ts, '%Y-%m-%d %H:%i:%S') AS Zaman, junction_id AS Kavsak, congestion_level AS Yogunluk, selected_plan AS Yeni_Plan, reason AS Tetikleme_Nedeni, round(e2e_latency_ms, 1) AS Gecikme_ms FROM traffic_db.signal_commands ORDER BY command_ts DESC LIMIT 25"
+        }
+      ]
+    }
+  ]
+}

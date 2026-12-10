@@ -1,0 +1,3 @@
+run_id,scenario,control_mode,seed,total_records,duration_sec,records_per_sec,stream_continuity_pct,avg_e2e_latency_ms,max_e2e_latency_ms,total_commands
+dashboard_verify_01,ani_talep_artisi,adaptive,11,384,30,12.8,83.33,262,315,5
+slice_test_01,normal,adaptive,11,268,1085,0.25,4.15,0.0,0.0,0
