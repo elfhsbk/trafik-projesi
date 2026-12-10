@@ -1,0 +1,5 @@
+<routes>
+    <vType id="Car" accel="1.0" decel="5.0" length="2.0" minGap="2.5" maxSpeed="25.0" sigma="0.5" />
+    <route id="route0" edges="1to2 out" />
+    <vehicle id="veh0" type="Car" route="route0" depart="1" />
+</routes>
