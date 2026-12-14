@@ -64,7 +64,7 @@ AS SELECT
     record_count
 FROM traffic_db.traffic_metrics_kafka;
 
--- 2. Karar Servisi ve SUMO Bridge'den gelen sinyal degisikligi ve uctan uca gecikme tablosu
+-- 2. Karar Servisi ve SUMO Bridge'den gelen sinyal degisikligi
 CREATE TABLE IF NOT EXISTS traffic_db.signal_commands
 (
     command_ts DateTime64(3, 'UTC'),
@@ -74,12 +74,13 @@ CREATE TABLE IF NOT EXISTS traffic_db.signal_commands
     congestion_level String,
     selected_plan String,
     reason String,
-    applied_ts DateTime64(3, 'UTC'),
-    e2e_latency_ms Float64
+    applied_ts Nullable(DateTime64(3, 'UTC')),
+    e2e_latency_ms Nullable(Float64)
 )
 ENGINE = MergeTree()
 ORDER BY (run_id, junction_id, command_ts);
 
+-- Kafka komut tuketici tablosu
 CREATE TABLE IF NOT EXISTS traffic_db.signal_commands_kafka
 (
     command_ts String,
@@ -89,8 +90,8 @@ CREATE TABLE IF NOT EXISTS traffic_db.signal_commands_kafka
     congestion_level String,
     selected_plan String,
     reason String,
-    applied_ts String,
-    e2e_latency_ms Float64
+    applied_ts Nullable(String),
+    e2e_latency_ms Nullable(Float64)
 )
 ENGINE = Kafka
 SETTINGS
@@ -100,6 +101,7 @@ SETTINGS
     kafka_format = 'JSONEachRow',
     kafka_num_consumers = 1;
 
+-- Kafka mesajlarini ClickHouse tablosuna aktaran Materialized View
 CREATE MATERIALIZED VIEW IF NOT EXISTS traffic_db.signal_commands_mv
 TO traffic_db.signal_commands
 AS SELECT
@@ -110,6 +112,6 @@ AS SELECT
     congestion_level,
     selected_plan,
     reason,
-    parseDateTime64BestEffort(applied_ts, 3, 'UTC') AS applied_ts,
+    parseDateTime64BestEffortOrNull(applied_ts, 3, 'UTC') AS applied_ts,
     e2e_latency_ms
 FROM traffic_db.signal_commands_kafka;

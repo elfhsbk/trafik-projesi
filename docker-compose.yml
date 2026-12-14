@@ -50,6 +50,44 @@
     networks:
       - traffic-net
 
+  decision-service:
+    image: python:3.11-slim
+    container_name: trafik-decision-service
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    working_dir: /app
+    environment:
+      KAFKA_INTERNAL_BOOTSTRAP: ${KAFKA_INTERNAL_BOOTSTRAP}
+      TOPIC_TRAFFIC_METRICS: ${TOPIC_TRAFFIC_METRICS}
+      TOPIC_SIGNAL_COMMANDS: ${TOPIC_SIGNAL_COMMANDS}
+
+      DECISION_CONSUMER_GROUP: traffic-decision-service
+
+      LOW_QUEUE_MAX: ${LOW_QUEUE_MAX:-3}
+      MEDIUM_QUEUE_MAX: ${MEDIUM_QUEUE_MAX:-9}
+
+      LOW_WAIT_MAX: ${LOW_WAIT_MAX:-10}
+      MEDIUM_WAIT_MAX: ${MEDIUM_WAIT_MAX:-29}
+
+      HIGH_CONSECUTIVE_WINDOWS: ${HIGH_CONSECUTIVE_WINDOWS:-3}
+      MEDIUM_CONSECUTIVE_WINDOWS: ${MEDIUM_CONSECUTIVE_WINDOWS:-2}
+      LOW_CONSECUTIVE_WINDOWS: ${LOW_CONSECUTIVE_WINDOWS:-2}
+
+      HYSTERESIS_QUEUE: ${HYSTERESIS_QUEUE:-1}
+      HYSTERESIS_WAIT: ${HYSTERESIS_WAIT:-3}
+
+      MIN_CONTROL_INTERVAL_SECONDS: ${MIN_CONTROL_INTERVAL_SECONDS:-30}
+      LOG_LEVEL: INFO
+    volumes:
+      - ./controller:/app
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             python -u decision_service.py"
+    networks:
+      - traffic-net
+
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
     container_name: trafik-clickhouse
