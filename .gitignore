@@ -8,3 +8,6 @@ venv/
 *.log
 
 .env
+experiments/results/
+experiments/scenario_files/
+experiments/traffic_metrics_report.csv

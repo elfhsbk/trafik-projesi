@@ -14,8 +14,13 @@ from kafka import KafkaConsumer, KafkaProducer
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SUMO_DIR = PROJECT_ROOT / "sumo" / "ankara"
-NETWORK_FILE = SUMO_DIR / "ankara.net.xml"
-ROUTE_FILE = SUMO_DIR / "ankara.rou.xml"
+NETWORK_FILE = Path(
+    os.getenv("SUMO_NETWORK_FILE", str(SUMO_DIR / "ankara.net.xml"))
+)
+ROUTE_FILE = Path(
+    os.getenv("SUMO_ROUTE_FILE", str(SUMO_DIR / "ankara.rou.xml"))
+)
+SUMO_OUTPUT_DIR = os.getenv("SUMO_OUTPUT_DIR")
 
 load_dotenv(PROJECT_ROOT / ".env")
 
@@ -550,6 +555,17 @@ def main():
             "--no-step-log", "true",
             "--duration-log.disable", "true",
         ]
+
+        if SUMO_OUTPUT_DIR:
+            output_dir = Path(SUMO_OUTPUT_DIR)
+            output_dir.mkdir(parents=True, exist_ok=True)
+
+            sumo_command.extend([
+                "--tripinfo-output",
+                str(output_dir / "tripinfo.xml"),
+                "--summary-output",
+                str(output_dir / "summary.xml"),
+            ])
 
         print("SUMO baslatiliyor...", flush=True)
         print(f"Run ID: {run_id}", flush=True)
