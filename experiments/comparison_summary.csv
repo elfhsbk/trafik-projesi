@@ -1,0 +1,19 @@
+scenario,metric,metric_label,fixed_time_mean,adaptive_mean,percent_change_vs_fixed
+normal,mean_waiting_time_seconds,Ortalama Bekleme Süresi (sn),27.702,31.809,14.83
+normal,mean_travel_time_seconds,Ortalama Seyahat Süresi (sn),137.5,142.678,3.77
+normal,mean_network_halting_vehicles,Ortalama Duraklayan Araç Sayısı (araç),5.541,6.435,16.13
+normal,mean_stops_per_vehicle,Araç Başına Ortalama Duruş Sayısı,1.101,1.245,13.14
+normal,weighted_average_speed_kmh,Ağırlıklı Ortalama Hız (km/sa),31.198,30.065,-3.63
+normal,throughput_vehicles_per_hour,Throughput (araç/saat),693.667,689.0,-0.67
+demand_surge,mean_waiting_time_seconds,Ortalama Bekleme Süresi (sn),27.702,31.139,12.41
+demand_surge,mean_travel_time_seconds,Ortalama Seyahat Süresi (sn),137.5,141.784,3.12
+demand_surge,mean_network_halting_vehicles,Ortalama Duraklayan Araç Sayısı (araç),5.541,6.269,13.14
+demand_surge,mean_stops_per_vehicle,Araç Başına Ortalama Duruş Sayısı,1.101,1.221,10.9
+demand_surge,weighted_average_speed_kmh,Ağırlıklı Ortalama Hız (km/sa),31.198,30.265,-2.99
+demand_surge,throughput_vehicles_per_hour,Throughput (araç/saat),693.667,691.0,-0.38
+lane_capacity_reduction,mean_waiting_time_seconds,Ortalama Bekleme Süresi (sn),27.738,31.386,13.15
+lane_capacity_reduction,mean_travel_time_seconds,Ortalama Seyahat Süresi (sn),137.668,142.203,3.29
+lane_capacity_reduction,mean_network_halting_vehicles,Ortalama Duraklayan Araç Sayısı (araç),5.539,6.308,13.88
+lane_capacity_reduction,mean_stops_per_vehicle,Araç Başına Ortalama Duruş Sayısı,1.093,1.231,12.62
+lane_capacity_reduction,weighted_average_speed_kmh,Ağırlıklı Ortalama Hız (km/sa),31.164,30.15,-3.25
+lane_capacity_reduction,throughput_vehicles_per_hour,Throughput (araç/saat),693.0,691.333,-0.24
