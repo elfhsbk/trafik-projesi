@@ -22,36 +22,35 @@ Ayrıntılı mimari için [`docs/architecture.md`](docs/architecture.md) ve mesa
 
 ## Depo Yapısı
 
-```text
-trafik-projesi/
-├── bridge/                  # SUMO ile Kafka arasındaki TraCI köprüsü
-├── clickhouse/              # Veritabanı başlangıç şeması
-├── controller/              # Eşik tabanlı karar servisi
-├── docs/                    # Mimari, koridor ve mesaj şeması belgeleri
-├── experiments/             # Senaryo, koşu, metrik ve grafik araçları
-├── grafana/                 # Veri kaynağı ve dashboard tanımları
-├── spark/                   # Spark Structured Streaming uygulaması
-├── sumo/                    # Ankara ağı ve SUMO dosyaları
-├── .env.example             # Örnek ortam değişkenleri
-├── docker-compose.yml       # Kafka, Spark, ClickHouse ve Grafana servisleri
-└── requirements.txt         # Yerel Python bağımlılıkları
-```
+- `bridge/` — SUMO ile Kafka arasındaki TraCI köprüsü
+- `clickhouse/` — Veritabanı başlangıç şeması
+- `controller/` — Eşik tabanlı karar servisi
+- `docs/` — Mimari, koridor ve mesaj şeması belgeleri
+- `experiments/` — Senaryo, koşu, metrik ve grafik araçları
+- `grafana/` — Veri kaynağı ve dashboard tanımları
+- `spark/` — Spark Structured Streaming uygulaması
+- `sumo/` — Ankara ağı ve SUMO dosyaları
+- `.env.example` — Örnek ortam değişkenleri
+- `docker-compose.yml` — Kafka, Spark, ClickHouse ve Grafana servisleri
+- `requirements.txt` — Yerel Python bağımlılıkları
 
-## Gereksinimler
+## Kurulum ve Çalıştırma
+
+### Ön Koşullar
 
 - Docker ve Docker Compose
 - Python 3.11 veya üzeri
 - SUMO ve TraCI Python modülü (yerel SUMO deneyleri için)
 
-## Kurulum ve Çalıştırma
+### 1. Ortam değişkenlerini hazırlayın
 
-### 1. Ortam dosyasını oluşturun
+Topic adları, eşik değerleri ve servis parametreleri `.env` dosyasından okunur. Örnek dosyayı kopyalayın:
 
 ```bash
 cp .env.example .env
 ```
 
-Windows PowerShell kullanıyorsanız:
+Windows PowerShell için:
 
 ```powershell
 Copy-Item .env.example .env
@@ -59,21 +58,20 @@ Copy-Item .env.example .env
 
 `.env` içindeki `SUMO_HOME` değerini kendi SUMO kurulum dizininize göre düzenleyin. Diğer topic ve servis ayarları da bu dosyadan okunur.
 
-### 2. Veri hattı servislerini başlatın
+### 2. Tüm servisleri başlatın
 
 ```bash
 docker compose up -d
 ```
 
-Servis durumunu kontrol edin:
+Servis durumunu doğrulayın:
 
 ```bash
 docker compose ps
 ```
 
-Grafana: <http://localhost:3000>
-
-ClickHouse HTTP arayüzü: <http://localhost:8123>
+- **Grafana:** <http://localhost:3000>
+- **ClickHouse:** <http://localhost:8123>
 
 Compose dosyası Kafka, Spark, ClickHouse ve Grafana servislerini başlatır. SUMO/TraCI üreticisi yerel süreçtir; SUMO kurulumunuz hazır olunca ayrı terminalde başlatabilirsiniz:
 
@@ -81,7 +79,7 @@ Compose dosyası Kafka, Spark, ClickHouse ve Grafana servislerini başlatır. SU
 python bridge/traffic_producer.py
 ```
 
-### 3. Deneyleri yeniden üretin
+### 3. Deneyleri yeniden üretin (3 senaryo × 2 kontrol × 3 seed = 18 koşu)
 
 Senaryo dosyalarını (`normal`, `demand_surge`, `lane_capacity_reduction`) hazırlayın:
 
@@ -99,6 +97,11 @@ Trafik metrik raporunu ve karşılaştırma grafiklerini üretin:
 
 ```bash
 python experiments/extract_traffic_metrics.py
+```
+
+Karşılaştırma grafiklerini oluşturun:
+
+```bash
 python experiments/generate_charts.py
 ```
 
