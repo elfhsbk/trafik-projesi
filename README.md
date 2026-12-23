@@ -34,7 +34,7 @@ trafik-projesi/
 ├── docker-compose.yml       # Tek komutla tüm servis orkestrasyonu
 └── requirements.txt         # Yerel Python bağımlılıkları
 
-Kurulum ve Çalıştırma
+# Kurulum ve Çalıştırma
 Ön Koşullar
 Docker ve Docker Compose
 
