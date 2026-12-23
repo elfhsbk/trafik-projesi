@@ -83,6 +83,83 @@ class DecisionServiceTests(unittest.TestCase):
         )
         self.assertEqual(result, "LOW")
 
+    
+    def test_classification_threshold_boundaries(self):
+        # Tam LOW sınırları LOW olmalı.
+        self.assertEqual(ds.classify_traffic(3, 10), "LOW")
+
+        # LOW sınırının aşılması MEDIUM olmalı.
+        self.assertEqual(ds.classify_traffic(3.1, 10), "MEDIUM")
+        self.assertEqual(ds.classify_traffic(3, 10.1), "MEDIUM")
+
+        # Tam MEDIUM üst sınırları MEDIUM olmalı.
+        self.assertEqual(ds.classify_traffic(9, 29), "MEDIUM")
+
+        # MEDIUM sınırının aşılması HIGH olmalı.
+        self.assertEqual(ds.classify_traffic(9.1, 29), "HIGH")
+        self.assertEqual(ds.classify_traffic(9, 29.1), "HIGH")
+
+    def test_high_candidate_resets_when_level_changes(self):
+        # İlk HIGH penceresi.
+        ds.process_metric(
+            self.metric(10, queue=12, waiting=35),
+            self.producer
+        )
+
+        state = ds.junction_states["test_run|J1"]
+        self.assertEqual(state.consecutive_windows, 1)
+        self.assertEqual(state.candidate_level, "HIGH")
+
+        # MEDIUM gelince HIGH sayacı sıfırlanmalı.
+        # MEDIUM kendi ilk aday penceresi olarak sayılmalı.
+        ds.process_metric(
+            self.metric(15, queue=6, waiting=15),
+            self.producer
+        )
+
+        self.assertEqual(state.consecutive_windows, 1)
+        self.assertEqual(state.candidate_level, "MEDIUM")
+
+        # Yeni HIGH serisi tekrar 1'den başlamalı.
+        ds.process_metric(
+            self.metric(20, queue=12, waiting=35),
+            self.producer
+        )
+
+        self.assertEqual(state.consecutive_windows, 1)
+        self.assertEqual(state.candidate_level, "HIGH")
+        self.assertEqual(self.producer.send.call_count, 0)
+
+    def test_queue_and_waiting_thresholds_are_independent(self):
+        # Kuyruk HIGH eşiğini aşarsa bekleme düşük olsa da HIGH.
+        self.assertEqual(
+            ds.classify_traffic(10, 5),
+            "HIGH"
+        )
+
+        # Bekleme HIGH eşiğini aşarsa kuyruk düşük olsa da HIGH.
+        self.assertEqual(
+            ds.classify_traffic(2, 35),
+            "HIGH"
+        )
+
+        # İki değer de LOW sınırındaysa LOW.
+        self.assertEqual(
+            ds.classify_traffic(2, 5),
+            "LOW"
+        )
+
+    def test_duplicate_window_does_not_increase_candidate(self):
+        metric = self.metric(10, queue=12, waiting=35)
+        ds.process_metric(metric, self.producer)
+        ds.process_metric(metric, self.producer)
+
+        state = ds.junction_states["test_run|J1"]
+
+        self.assertEqual(state.consecutive_windows, 1)
+        self.assertEqual(self.producer.send.call_count, 0)
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
