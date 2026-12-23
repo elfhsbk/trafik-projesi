@@ -372,7 +372,15 @@ def wait_for_command_consumer(consumer):
     deadline = time.monotonic() + COMMAND_CONSUMER_START_TIMEOUT
 
     while time.monotonic() < deadline:
-        records = consumer.poll(timeout_ms=250)
+        try:
+            records = consumer.poll(timeout_ms=250)
+        except ValueError as exc:
+            print(
+                f"[KAFKA] Geçici poll hatası (yeniden deneniyor): {exc}",
+                flush=True,
+            )
+            time.sleep(0.5)
+            continue
 
         for topic_partition, messages in records.items():
             PENDING_COMMAND_RECORDS.extend(messages)
@@ -390,7 +398,6 @@ def wait_for_command_consumer(consumer):
     raise TimeoutError(
         "Kafka komut tuketicisi belirtilen surede partition atamasi alamadi."
     )
-
 
 def process_signal_commands(consumer, run_id):
     """Yeni Kafka komutlarını doğrular ve TraCI üzerinden uygular."""
