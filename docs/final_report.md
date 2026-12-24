@@ -143,3 +143,10 @@ README ortam dosyası hazırlama, compose servislerini başlatma ve yerel Bridge
 - **Grafana:** ClickHouse dashboard görselleştirmesi. Compose imajı `grafana/grafana:11.3.0`; provisioning datasource eklentisi `grafana-clickhouse-datasource`.
 - **Docker Compose:** Kafka, Spark, karar servisi, ClickHouse ve Grafana servislerinin yerel orkestrasyonu. Karar servisi konteyneri `python:3.11-slim` imajını kullanır.
 - **Python paketleri (`requirements.txt`):** `kafka-python==3.0.13` ve `python-dotenv==1.2.4`. Bridge, SUMO kurulumundaki `traci` ve `sumolib` modüllerini kullanır. Grafik kodu ayrıca `matplotlib` ve `numpy` import eder; kök `requirements.txt` bu ikisini pinlememektedir. Spark tarafında PySpark, Spark imajıyla sağlanır.
+
+## 10. Proje Ekibi
+
+| Öğrenci Adı Soyadı | Öğrenci Numarası |
+| --- | ---: |
+| Elif Güngören | 241307076 |
+| Elif Hasbek | 241307037 |

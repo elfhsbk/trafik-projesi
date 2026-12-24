@@ -2,6 +2,7 @@
   kafka:
     image: apache/kafka:3.7.0
     container_name: trafik-kafka
+    restart: unless-stopped
     hostname: kafka
     ports:
       - "29092:29092"
@@ -30,6 +31,7 @@
   spark-streaming:
     image: apache/spark:3.5.3
     container_name: trafik-spark
+    restart: unless-stopped
     depends_on:
       kafka:
         condition: service_healthy
@@ -91,6 +93,7 @@
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
     container_name: trafik-clickhouse
+    restart: unless-stopped
     hostname: clickhouse
     ports:
       - "8123:8123"
@@ -114,6 +117,7 @@
   grafana:
     image: grafana/grafana:11.3.0
     container_name: trafik-grafana
+    restart: unless-stopped
     depends_on:
       clickhouse:
         condition: service_healthy
